@@ -613,6 +613,7 @@ def build_home(ps):
     rate_m = round(((CFG.get("member_discount") or {}).get("rate") or 0) * 100)
     slides = [
         ("brand", "담Go사Go", "좋은 물건을,<br>군더더기 없는 가격으로.", f"유통 수수료를 덜어낸 정직한 가격 · 상품 {N_ALL:,}개 · 무료배송 {(DC['free'] if DC else sum(1 for x in ps if not x['shipping_fee'])):,}개", "search.html", "전체 상품 보기", pics("living")),
+        ("sleep", "숙면 주파수 · 무료", "잠을 못 주무시나요?<br>편안하게 주무세요", "432Hz · 963Hz 수면 주파수를 지금 바로 무료로 들어보세요", "sleep.html", "주파수 듣기", '<svg class="mb-moon" viewBox="0 0 200 160" width="200" height="160" aria-hidden="true"><circle cx="120" cy="70" r="46" fill="#fff6d8"/><circle cx="140" cy="56" r="42" fill="#3b3470"/><path d="M10 120q25-22 50 0t50 0 50 0 50 0" fill="none" stroke="#b9b0ff" stroke-width="5" stroke-linecap="round"/><path d="M10 142q25-22 50 0t50 0 50 0 50 0" fill="none" stroke="#8f86ff" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="40" r="3" fill="#fff"/><circle cx="70" cy="20" r="2" fill="#fff"/><circle cx="185" cy="30" r="2.5" fill="#fff"/></svg>'),
         ("winter", "겨울 준비", "추위 오기 전에,<br>겨울용품 한 번에!", f"핫팩·목도리·장갑·방한용품 {((DC or {}).get('winter') or len(by_cat.get('winter', []))):,}개", "category/winter.html", "겨울용품 보기", pics("winter")),
         ("office", "기업·학교 구매", "사무실·학교 비품은<br>담Go사Go 오피스", f"문구·사무용품 {((DC or {}).get('office') or len(by_cat.get('office', []))):,}개 · 견적서 바로 발급", "category/office.html", "문구·사무 보기", pics("office")),
     ]
@@ -808,6 +809,89 @@ def build_products(ps):
 def simple(path, title, inner, scripts="", root="./", heading=True):
     h = f'<h1 class="page-title">{e(title)}</h1>' if heading else ""
     write(path, layout(f'{title} — {CFG["shop_name"]}', f'<div class="wrap page">{h}{inner}</div>', root, scripts=scripts))
+
+
+SLEEP_HTML = r'''<section class="slp"><div class="slp-in">
+<p class="slp-tag">담Go사Go 숙면 주파수 · 무료</p>
+<h1>잠을 못 주무시나요?<br>편안하게 주무세요</h1>
+<p class="slp-sub">듣고 싶은 주파수를 고르고 재생을 누르세요. 정한 시간이 지나면 소리가 천천히 작아지며 꺼집니다.</p>
+<div class="slp-orb" id="slp-orb" aria-hidden="true"><i></i><i></i><i></i><b id="slp-hz">432</b><small>Hz</small></div>
+<div class="slp-freq" role="radiogroup" aria-label="주파수 선택">
+<button type="button" id="hz-432" role="radio" aria-checked="true" data-hz="432"><b>432Hz</b><span>낮고 부드러운 소리</span></button>
+<button type="button" id="hz-963" role="radio" aria-checked="false" data-hz="963"><b>963Hz</b><span>맑고 가벼운 소리</span></button></div>
+<button type="button" class="slp-play" id="slp-play" aria-pressed="false">재생</button>
+<div class="slp-row"><label for="slp-vol">소리 크기</label><input type="range" id="slp-vol" min="1" max="100" value="30"></div>
+<div class="slp-timer" role="radiogroup" aria-label="꺼짐 예약">
+<button type="button" data-min="15">15분</button><button type="button" data-min="30" aria-checked="true">30분</button><button type="button" data-min="60">1시간</button><button type="button" data-min="0">계속</button></div>
+<p class="slp-left" id="slp-left" aria-live="polite">30분 뒤 꺼짐</p>
+<ul class="slp-tips"><li>처음엔 소리를 작게 시작하세요. 이어폰보다 스피커가 편합니다.</li><li>아이폰은 화면이 잠기면 소리가 멈출 수 있어요. 화면을 켠 채 어둡게 두세요.</li><li>홈 화면에 추가하면 앱처럼 바로 열 수 있어요.</li></ul>
+<p class="slp-note">편안한 분위기를 위한 소리이며, 질병의 치료·예방 효과를 약속하지 않습니다. 불면이 계속되면 전문의와 상담하세요.</p>
+</div></section>
+<section class="slp-shop"><div class="wrap"><b>잠자리를 바꾸면 잠도 달라져요</b><span>베개·이불·수면안대·귀마개, 숙면용품을 담Go사Go 가격으로</span>
+<a class="btn btn-dark" href="category/sleep.html">숙면용품 보러 가기 &rsaquo;</a></div></section>
+<style>
+.page:has(.slp){max-width:none;padding:0}
+.slp{background:radial-gradient(120% 80% at 50% 0,#3b3470,#1d1a38 70%);color:#f4f1ff;padding:44px 16px 56px}
+.slp-in{max-width:520px;margin:0 auto;text-align:center}
+.slp-tag{display:inline-block;border:1.5px solid #b9b0ff;color:#d9d3ff;border-radius:8px;padding:4px 12px;font-size:14px;font-weight:700;margin:0}
+.slp h1{font-size:clamp(30px,7vw,44px);line-height:1.15;margin:16px 0 10px;color:#fff;font-family:"Noto Serif KR",serif}
+.slp-sub{color:#cfc9f0;margin:0 0 24px}
+.slp-orb{position:relative;width:min(62vw,240px);aspect-ratio:1;margin:0 auto 26px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#8f86ff,#4a3fb0 60%,#2b2566);display:grid;place-content:center;box-shadow:0 0 60px #6d62ff55}
+.slp-orb b{font-size:clamp(44px,13vw,64px);line-height:1;color:#fff}.slp-orb small{font-size:16px;color:#d9d3ff}
+.slp-orb i{position:absolute;inset:0;border-radius:50%;border:2px solid #b9b0ff;opacity:0}
+.slp.on .slp-orb i{animation:slp-ring var(--sp,4s) ease-out infinite}.slp.on .slp-orb i:nth-child(2){animation-delay:calc(var(--sp,4s)/3)}.slp.on .slp-orb i:nth-child(3){animation-delay:calc(var(--sp,4s)*2/3)}
+@keyframes slp-ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){.slp.on .slp-orb i{animation:none}}
+.slp-freq{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.slp button{font:inherit;cursor:pointer;border-radius:14px;min-height:44px}
+.slp-freq button{background:#2b2758;color:#e9e6ff;border:2px solid #4a4490;padding:14px 8px}
+.slp-freq b{display:block;font-size:22px}.slp-freq span{font-size:13px;color:#bdb6ea}
+.slp-freq [aria-checked=true],.slp-timer [aria-checked=true]{border-color:#c8c1ff;background:#5246c9;color:#fff}
+.slp-play{width:100%;background:#fff;color:#1d1a38;border:0;font-size:20px;font-weight:800;padding:16px}
+.slp-play[aria-pressed=true]{background:#ffd9e6}
+.slp :focus-visible{outline:3px solid #ffd9e6;outline-offset:2px}
+.slp-row{display:flex;align-items:center;gap:12px;margin:20px 0 14px}.slp-row label{flex:none;font-size:15px}.slp-row input{flex:1;accent-color:#c8c1ff;height:44px}
+.slp-timer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slp-timer button{background:#2b2758;color:#e9e6ff;border:2px solid #4a4490;font-size:15px}
+.slp-left{color:#cfc9f0;font-size:15px;margin:12px 0 22px}
+.slp-tips{text-align:left;color:#d9d3ff;font-size:15px;padding-left:20px;margin:0 0 16px}.slp-tips li{margin:4px 0}
+.slp-note{font-size:13px;color:#a9a2d6;margin:0}
+.slp-shop{background:#f4f1ff;padding:28px 16px}.slp-shop .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;justify-content:space-between}
+.slp-shop b{font-size:20px;display:block;width:100%}.slp-shop span{color:#555;flex:1 1 260px}
+</style>
+<script>{
+const $=s=>document.querySelector(s),box=$(".slp"),play=$("#slp-play"),vol=$("#slp-vol"),left=$("#slp-left");
+let hz=432,min=30,ac,osc,gain,endAt=0,tick;
+try{const s=JSON.parse(localStorage.getItem("slp")||"{}");if(s.hz)hz=s.hz;if(s.min!=null)min=s.min;if(s.vol)vol.value=s.vol}catch(e){}
+const save=()=>{try{localStorage.setItem("slp",JSON.stringify({hz,min,vol:+vol.value}))}catch(e){}};
+const level=()=>(vol.value/100)**2*0.35;
+function show(){$("#slp-hz").textContent=hz;box.style.setProperty("--sp",(hz>500?2.6:4)+"s");
+ document.querySelectorAll(".slp-freq button").forEach(b=>b.setAttribute("aria-checked",+b.dataset.hz===hz));
+ document.querySelectorAll(".slp-timer button").forEach(b=>b.setAttribute("aria-checked",+b.dataset.min===min));
+ if(!osc)left.textContent=min?(min>=60?min/60+"시간":min+"분")+" 뒤 꺼짐":"끄기 전까지 계속 재생"}
+function stop(fade){clearInterval(tick);if(!osc)return;const o=osc,t=ac.currentTime,f=fade?8:0.4;
+ gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(gain.gain.value,t);gain.gain.linearRampToValueAtTime(0,t+f);o.stop(t+f+0.05);
+ osc=null;box.classList.remove("on");play.textContent="재생";play.setAttribute("aria-pressed","false");show()}
+function start(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+ gain=ac.createGain();gain.connect(ac.destination);osc=ac.createOscillator();osc.type="sine";osc.frequency.value=hz;osc.connect(gain);
+ const t=ac.currentTime;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(level(),t+4);osc.start();
+ box.classList.add("on");play.textContent="멈춤";play.setAttribute("aria-pressed","true");
+ endAt=min?Date.now()+min*60000:0;tick=setInterval(count,1000);count()}
+function count(){if(!endAt){left.textContent=hz+"Hz 재생 중";return}const r=endAt-Date.now();
+ if(r<=0){stop(true);left.textContent="잘 자요. 소리를 껐어요";return}
+ const m=Math.floor(r/60000),s=Math.floor(r%60000/1000);left.textContent=m+"분 "+String(s).padStart(2,"0")+"초 뒤 꺼짐"}
+play.addEventListener("click",()=>{try{osc?stop(false):start()}catch(e){left.textContent="이 브라우저에서는 소리를 낼 수 없어요"}});
+document.querySelectorAll(".slp-freq button").forEach(b=>b.addEventListener("click",()=>{hz=+b.dataset.hz;save();show();
+ if(osc)osc.frequency.setTargetAtTime(hz,ac.currentTime,0.3)}));
+document.querySelectorAll(".slp-timer button").forEach(b=>b.addEventListener("click",()=>{min=+b.dataset.min;save();
+ if(osc){endAt=min?Date.now()+min*60000:0;count()}show()}));
+vol.addEventListener("input",()=>{save();if(osc)gain.gain.setTargetAtTime(level(),ac.currentTime,0.1)});
+show();
+}</script>'''
+
+
+def build_sleep():
+    simple("sleep.html", "잠을 못 주무시나요? 숙면 주파수 432Hz·963Hz", SLEEP_HTML, heading=False)
 
 
 FAQ = [
@@ -1107,7 +1191,7 @@ def main():
         if adult:
             print(f"🔞 성인용품 {len(adult)}개는 본인인증 연결 전이라 비공개")
     build_home(ps); build_categories(ps); build_products(ps)
-    build_shop_pages(); build_policies(); build_partner_pages(); build_feeds(ps)
+    build_shop_pages(); build_sleep(); build_policies(); build_partner_pages(); build_feeds(ps)
     print(f"완료: 상품 {len(ps)}개 → {OUT}")
 
 
